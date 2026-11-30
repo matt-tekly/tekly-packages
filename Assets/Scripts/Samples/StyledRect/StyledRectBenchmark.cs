@@ -16,6 +16,10 @@ namespace TeklySample.Samples.StyledRects
     /// the setup, the layout and the number of cards. It only uses StyledRect API that older commits have
     /// too, so the same scene can measure a build from before a change.
     ///
+    /// The masked setups put each card's content inside a mask that clips it: a RectMask2D, which clips in
+    /// the shader, and a rounded StyledRect with a Mask, which clips with the stencil buffer. Compare them
+    /// against Layered, the same content without a mask.
+    ///
     /// The cards are built once, so the CPU time is the frame's own cost and not the cards' mesh. Rebuild
     /// marks every card's mesh dirty each frame, as if all of them were animating, so the CPU time includes
     /// building their meshes and batching the canvas again. Compare it against Image cards rebuilding too.
@@ -39,6 +43,9 @@ namespace TeklySample.Samples.StyledRects
         private const float REFERENCE_HEIGHT = 1080f;
         private static readonly Vector2 GRID_CARD_SIZE = new Vector2(400f, 150f);
         private const float GRID_GAP = 24f;
+
+        // How far masked content sits right of and below its mask, so the mask clips two of its sides.
+        private const float MASK_CONTENT_SHIFT = 40f;
 
         // The names of BuildLayered's layers, in the order it adds them.
         private static readonly string[] LAYERED_NAMES = { "drop shadow", "fill", "inner shadow", "bevel", "stroke" };
@@ -112,7 +119,11 @@ namespace TeklySample.Samples.StyledRects
                 new Scenario("Dashed stroke, wobble", Styled((rect, index) => {
                     BuildDashedStroke(rect, index);
                     Wobble(rect, index);
-                }))
+                })),
+
+                // Layered content clipped by a mask, to compare against Layered without one.
+                new Scenario("Layered, in RectMask2D", BuildRectMasked),
+                new Scenario("Layered, in Mask", BuildStencilMasked)
             };
 
             // Layered with one layer left out at a time, to see what each layer costs.
@@ -301,7 +312,8 @@ namespace TeklySample.Samples.StyledRects
 
                 for (var i = 0; i < count; i++) {
                     var cardObject = m_grid ? CreateGridCard(scenario, i) : CreateCard(scenario, i);
-                    m_cards.Add(cardObject.GetComponent<Graphic>());
+                    // A masked card has its content in a child, and a RectMask2D card has no graphic of its own.
+                    m_cards.AddRange(cardObject.GetComponentsInChildren<Graphic>());
                 }
             }
 
@@ -351,18 +363,53 @@ namespace TeklySample.Samples.StyledRects
         // Adds a StyledRect card with no layers, then lets the setup add its own.
         private static Action<GameObject, int> Styled(Action<StyledRect, int> build)
         {
-            return (cardObject, index) => {
-                var rect = cardObject.AddComponent<StyledRect>();
-                rect.raycastTarget = false;
-                rect.Radius = CARD_RADIUS;
+            return (cardObject, index) => build(AddStyledRect(cardObject), index);
+        }
 
-                // A new StyledRect starts with one fill.
-                while (rect.LayerCount > 0) {
-                    rect.RemoveLayer(0);
-                }
+        private static StyledRect AddStyledRect(GameObject target)
+        {
+            var rect = target.AddComponent<StyledRect>();
+            rect.raycastTarget = false;
+            rect.Radius = CARD_RADIUS;
 
-                build(rect, index);
-            };
+            // A new StyledRect starts with one fill.
+            while (rect.LayerCount > 0) {
+                rect.RemoveLayer(0);
+            }
+
+            return rect;
+        }
+
+        // The card only clips: a RectMask2D draws nothing, and its content clips in its own shader.
+        private static void BuildRectMasked(GameObject cardObject, int index)
+        {
+            cardObject.AddComponent<RectMask2D>();
+            AddMaskedContent(cardObject, index);
+        }
+
+        // The card is a rounded fill that writes its shape to the stencil buffer, and its content tests it.
+        private static void BuildStencilMasked(GameObject cardObject, int index)
+        {
+            BuildFill(AddStyledRect(cardObject), index);
+            cardObject.AddComponent<Mask>();
+            AddMaskedContent(cardObject, index);
+        }
+
+        // A Layered card the size of its mask, moved right and down so two of its sides are clipped.
+        private static void AddMaskedContent(GameObject maskObject, int index)
+        {
+            var contentObject = new GameObject("Content", typeof(RectTransform));
+            var contentTransform = (RectTransform)contentObject.transform;
+            contentTransform.SetParent(maskObject.transform, false);
+
+            var shift = new Vector2(MASK_CONTENT_SHIFT, -MASK_CONTENT_SHIFT);
+            contentTransform.anchorMin = Vector2.zero;
+            contentTransform.anchorMax = Vector2.one;
+            contentTransform.offsetMin = shift;
+            contentTransform.offsetMax = shift;
+
+            // The next card's color, so the content stands out from the Mask's fill.
+            BuildLayered(AddStyledRect(contentObject), index + 1);
         }
 
         private static void BuildImage(GameObject cardObject, int index)

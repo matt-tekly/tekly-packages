@@ -637,6 +637,16 @@ namespace Tekly.Common.Ui.Styled
 				canvasRenderer.materialCount = 2;
 				canvasRenderer.SetMaterial(SolidMaterialForRendering(rendering), 0);
 				canvasRenderer.SetMaterial(rendering, 1);
+
+				// A Mask on this rect sets one pop material, which only clears the stencil under the first
+				// submesh. The second needs it too, or the stencil stays set around the fill middles and
+				// anything masked later draws there.
+				if (canvasRenderer.hasPopInstruction && canvasRenderer.popMaterialCount == 1) {
+					var unmask = canvasRenderer.GetPopMaterial(0);
+					canvasRenderer.popMaterialCount = 2;
+					canvasRenderer.SetPopMaterial(unmask, 0);
+					canvasRenderer.SetPopMaterial(unmask, 1);
+				}
 			} else {
 				canvasRenderer.materialCount = 1;
 				canvasRenderer.SetMaterial(rendering, 0);
