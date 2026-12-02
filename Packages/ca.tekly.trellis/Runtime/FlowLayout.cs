@@ -181,10 +181,17 @@ namespace Tekly.Trellis
 		{
 			FillMeasures(axis);
 
-			// Vertical wrap: columns must be known before widths are measured, so break lines now
-			// using the current height and early height measures. They are re-measured in the next pass.
-			if (axis == CrossAxis && MainAxis == 1) {
-				FillMeasures(MainAxis);
+			// Lines are broken in the first measuring pass so they always match the children just gathered.
+			// Unity can measure a layout without arranging it (a rebuild rooted above a plain LayoutItem
+			// parent), and the vertical measure would otherwise read lines from an older set of children.
+			if (axis == 0) {
+				// Vertical wrap: columns must be known before widths are measured, so they use the current
+				// height and early height measures. Heights are re-measured in the next pass.
+				if (MainAxis == 1) {
+					FillMeasures(MainAxis);
+				}
+
+				// Horizontal wrap: broken with the current width here, and again in ArrangeMain once it is final
 				BuildLines();
 			}
 

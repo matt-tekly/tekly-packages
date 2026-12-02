@@ -3,6 +3,8 @@
     "rootNamespace": "Tekly.Trellis",
     "references": [
         "Tekly.Trellis.Runtime",
+        "Tekly.Common.Runtime",
+        "UnityEngine.UI",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],
