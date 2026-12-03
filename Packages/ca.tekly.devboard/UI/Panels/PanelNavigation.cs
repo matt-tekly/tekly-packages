@@ -53,6 +53,10 @@ namespace Tekly.DevBoard.Panels
 		{
 			path = PageTree.NormalizePath(path);
 
+			// An explicit navigation supersedes a page queued by a page tree event, which would otherwise undo it
+			// in the next Update
+			m_pendingPath = null;
+
 			var page = m_tree.FindNearest(path);
 			m_waitingPath = page.Path == path ? null : path;
 

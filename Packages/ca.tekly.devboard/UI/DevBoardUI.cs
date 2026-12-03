@@ -61,15 +61,11 @@ namespace Tekly.DevBoard
 		}
 
 		/// <summary>
-		/// Whether panels are shown. Hiding keeps every panel and its state, it just stops drawing them,
-		/// taking touches and refreshing their widgets. Panels with ShowWhenHidden stay up either way.
+		/// Whether panels are shown: <see cref="DevBoard.Visible"/>, which game code can also set. Hiding keeps
+		/// every panel and its state, it just stops drawing them, taking touches and refreshing their widgets.
+		/// Panels with ShowWhenHidden stay up either way.
 		/// </summary>
-		public bool IsVisible { get; private set; } = true;
-
-		/// <summary>
-		/// Raised with the new value when IsVisible changes.
-		/// </summary>
-		public event Action<bool> VisibilityChanged;
+		public bool IsVisible => DevBoard.Instance.Visible.Value;
 
 #if ENABLE_INPUT_SYSTEM
 		/// <summary>
@@ -142,6 +138,7 @@ namespace Tekly.DevBoard
 			RegisterOptionsPage();
 
 			DevBoard.Instance.SetBoardObjectCheck(IsDevBoardObject);
+			DevBoard.Instance.Visible.SubscribeChanges(_ => ApplyVisibility());
 		}
 
 		/// <summary>
@@ -494,15 +491,12 @@ namespace Tekly.DevBoard
 			layout.Save();
 		}
 
+		/// <summary>
+		/// <see cref="DevBoard.SetVisible"/>.
+		/// </summary>
 		public void SetVisible(bool visible)
 		{
-			if (IsVisible == visible) {
-				return;
-			}
-
-			IsVisible = visible;
-			ApplyVisibility();
-			VisibilityChanged?.Invoke(visible);
+			DevBoard.SetVisible(visible);
 		}
 
 		public void ToggleVisible()

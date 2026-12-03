@@ -55,6 +55,17 @@ namespace Tekly.DevBoard
 		public IObservableValue<bool> Focused => m_focused;
 
 		/// <summary>
+		/// Whether DevBoard's panels are shown. The user's toggle key and gesture and SetVisible all change it.
+		/// Always false in builds without DevBoard.
+		/// </summary>
+		public static bool IsVisible => Enabled && Instance != null && Instance.Visible.Value;
+
+		/// <summary>
+		/// <see cref="IsVisible"/> as a value to subscribe to. DevBoard's UI shows and hides its panels to match.
+		/// </summary>
+		public IObservableValue<bool> Visible => m_visible;
+
+		/// <summary>
 		/// Every registered page.
 		/// </summary>
 		public PageTree Pages { get; } = new();
@@ -77,6 +88,7 @@ namespace Tekly.DevBoard
 		public CommandRegistry Commands { get; } = new();
 
 		private readonly ObservableValue<bool> m_focused = new();
+		private readonly ObservableValue<bool> m_visible = new(true);
 
 		// Segments and commands registered with an owner, to remove with Release
 		private readonly Dictionary<object, List<IDisposable>> m_owned = new();
@@ -98,6 +110,37 @@ namespace Tekly.DevBoard
 		{
 			m_focused.Value = focused;
 		}
+
+		/// <summary>
+		/// Shows or hides DevBoard's panels, like the user's toggle key does. Hiding keeps every panel and its
+		/// state, it just stops drawing them and taking touches. For game code to get DevBoard out of the way,
+		/// e.g. during a cutscene or a screenshot. Removed by the compiler in builds without DevBoard.
+		/// </summary>
+#if !DEVBOARD_ACTIVE
+		[System.Diagnostics.Conditional("__UNDEFINED__")]
+#endif
+		public static void SetVisible(bool visible)
+		{
+			if (Enabled) {
+				Instance.m_visible.Value = visible;
+			}
+		}
+
+		/// <summary>
+		/// SetVisible(true). Removed by the compiler in builds without DevBoard.
+		/// </summary>
+#if !DEVBOARD_ACTIVE
+		[System.Diagnostics.Conditional("__UNDEFINED__")]
+#endif
+		public static void Show() => SetVisible(true);
+
+		/// <summary>
+		/// SetVisible(false). Removed by the compiler in builds without DevBoard.
+		/// </summary>
+#if !DEVBOARD_ACTIVE
+		[System.Diagnostics.Conditional("__UNDEFINED__")]
+#endif
+		public static void Hide() => SetVisible(false);
 
 		/// <summary>
 		/// Whether gameObject is part of DevBoard's own UI, e.g. one of its buttons, so tools that look at the game's
