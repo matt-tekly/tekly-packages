@@ -14,6 +14,7 @@ namespace Tekly.Injectors.Utils
 		public readonly InjectorContainer Container;
 
 		private readonly List<ITickable> m_tickables = new List<ITickable>();
+		private readonly List<ILateTickable> m_lateTickables = new List<ILateTickable>();
 		private readonly List<IDisposable> m_disposables = new List<IDisposable>();
 
 		private readonly List<Type> m_targets = new List<Type>();
@@ -76,6 +77,10 @@ namespace Tekly.Injectors.Utils
 				if (instance is ITickable tickable) {
 					m_tickables.Add(tickable);
 				}
+
+				if (instance is ILateTickable lateTickable) {
+					m_lateTickables.Add(lateTickable);
+				}
 			}
 		}
 		
@@ -100,6 +105,13 @@ namespace Tekly.Injectors.Utils
 				tickable.Tick();
 			}
 		}
+
+		public void LateTick()
+		{
+			foreach (var lateTickable in m_lateTickables) {
+				lateTickable.LateTick();
+			}
+		}
 		
 		public object GetService(Type serviceType)
 		{
@@ -114,6 +126,7 @@ namespace Tekly.Injectors.Utils
 
 			m_disposables.Clear();
 			m_tickables.Clear();
+			m_lateTickables.Clear();
 			
 			Container.Dispose();
 		}

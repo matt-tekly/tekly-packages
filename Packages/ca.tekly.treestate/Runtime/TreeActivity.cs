@@ -85,6 +85,32 @@ namespace Tekly.TreeState
             }
         }
 
+        /// <summary>
+        /// Called by the TreeStateManager every frame from LateUpdate.
+        /// Only dispatches to the late hook for the current mode. Mode changes stay in ActivityUpdate.
+        /// </summary>
+        public void ActivityLateUpdate()
+        {
+            switch (Mode) {
+                case ActivityMode.Inactive:
+                    break;
+                case ActivityMode.Loading:
+                    LoadingLateUpdate();
+                    break;
+                case ActivityMode.ReadyToActivate:
+                    ReadyToActivateLateUpdate();
+                    break;
+                case ActivityMode.Active:
+                    ActiveLateUpdate();
+                    break;
+                case ActivityMode.Unloading:
+                    UnloadingLateUpdate();
+                    break;
+                default:
+                    throw new ArgumentOutOfRangeException();
+            }
+        }
+
         public void Load()
         {
             // If we're loading, active, or ready then we're already loading or loaded and don't need to start loading
@@ -159,12 +185,15 @@ namespace Tekly.TreeState
         }
 
         protected virtual void LoadingUpdate() { }
+        protected virtual void LoadingLateUpdate() { }
 
         protected virtual void ReadyToActivateUpdate() { }
+        protected virtual void ReadyToActivateLateUpdate() { }
 
         protected virtual void ActiveStarted() { }
 
         protected virtual void ActiveUpdate() { }
+        protected virtual void ActiveLateUpdate() { }
 
         protected virtual void UnloadingStarted() { }
 
@@ -174,6 +203,7 @@ namespace Tekly.TreeState
         }
 
         protected virtual void UnloadingUpdate() { }
+        protected virtual void UnloadingLateUpdate() { }
 
         protected virtual void InactiveStarted() { }
         protected virtual void PostInactive() { }

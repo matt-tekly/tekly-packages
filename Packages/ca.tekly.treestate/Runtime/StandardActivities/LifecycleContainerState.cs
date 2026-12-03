@@ -95,6 +95,21 @@ namespace Tekly.TreeState.StandardActivities
 			m_lifecycleContainer.Tick();
 		}
 
+		protected override void LoadingLateUpdate()
+		{
+			m_lifecycleContainer.LateTick();
+		}
+
+		protected override void ActiveLateUpdate()
+		{
+			m_lifecycleContainer.LateTick();
+		}
+
+		protected override void UnloadingLateUpdate()
+		{
+			m_lifecycleContainer.LateTick();
+		}
+
 		protected override void InactiveStarted()
 		{
 			if (m_instances != null) {

@@ -66,7 +66,7 @@ namespace Tekly.Injectors
 
             var type = typeof(T);
             foreach (var interfaceType in type.GetInterfaces()) {
-                if (interfaceType != typeof(IDisposable) && interfaceType != typeof(ITickable)) {
+                if (interfaceType != typeof(IDisposable) && interfaceType != typeof(ITickable) && interfaceType != typeof(ILateTickable)) {
                     m_instances.Add(interfaceType, provider);
                 }
             }

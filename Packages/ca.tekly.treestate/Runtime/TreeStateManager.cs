@@ -228,6 +228,17 @@ namespace Tekly.TreeState
 			}
 		}
 
+		private void LateUpdate()
+		{
+			if (m_initialized == false || !TreeStateRegistry.Instance.Update) {
+				return;
+			}
+
+			foreach (var activity in m_activities) {
+				activity.ActivityLateUpdate();
+			}
+		}
+
 		private void StartSequence(List<TreeState> unloadStates, List<TreeState> loadStates)
 		{
 			m_targetState = loadStates[loadStates.Count - 1];
