@@ -3,4 +3,4 @@
 --- !u!176606843 &1
 PhysicsCoreProjectSettings2D:
   m_ObjectHideFlags: 0
-  m_PhysicsCoreSettings: {fileID: 0}
+  m_PhysicsCoreSettings: {fileID: 11400000, guid: 6af43bc57a3b09b40b1c92be88cd1213, type: 2}

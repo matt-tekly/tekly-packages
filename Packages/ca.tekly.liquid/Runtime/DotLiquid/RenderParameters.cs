@@ -105,6 +105,8 @@ namespace DotLiquid
             List<Hash> environments = new List<Hash>();
             if (LocalVariables != null)
                 environments.Add(LocalVariables);
+            // Upstream DotLiquid still builds its contexts with the timeout constructor it marks obsolete
+#pragma warning disable CS0618
             if (template.IsThreadSafe)
             {
                 context = new Context(environments, new Hash(), new Hash(), ErrorsOutputMode, MaxIterations, Timeout, FormatProvider)
@@ -120,6 +122,7 @@ namespace DotLiquid
                     SyntaxCompatibilityLevel = this.SyntaxCompatibilityLevel
                 };
             }
+#pragma warning restore CS0618
             registers = Registers;
             filters = Filters;
         }

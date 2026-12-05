@@ -777,10 +777,10 @@ namespace Tekly.Stagecraft
 		}
 
 		/// <summary>The serialized data is authoritative: a mismatch is reported, not repaired. Editor and development builds only.</summary>
-		[System.Diagnostics.Conditional("UNITY_EDITOR"), System.Diagnostics.Conditional("DEVELOPMENT_BUILD")]
+		[System.Diagnostics.Conditional("UNITY_EDITOR"), System.Diagnostics.Conditional("DEBUG")]
 		internal void ValidateActorData(Actor actor)
 		{
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR || DEBUG
 			if (!actor.HasValidBehaviours(out var problem)) {
 				m_logger.ErrorContext("Actor [{actor}] has stale serialized behaviours: [{problem}]. Select it in the editor so OnValidate runs, or call Actor.Collect() on an actor built in code", actor, ("actor", actor.name), ("problem", problem));
 			}

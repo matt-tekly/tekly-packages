@@ -16,7 +16,7 @@
     "precompiledReferences": [],
     "autoReferenced": true,
     "defineConstraints": [
-        "UNITY_EDITOR || DEVELOPMENT_BUILD || DEVBOARD_ENABLED",
+        "UNITY_EDITOR || DEBUG || DEVBOARD_ENABLED",
         "UNITY_EDITOR || !DEVBOARD_DISABLED"
     ],
     "versionDefines": [],

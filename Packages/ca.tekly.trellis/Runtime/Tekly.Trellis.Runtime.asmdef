@@ -12,6 +12,12 @@
     "precompiledReferences": [],
     "autoReferenced": true,
     "defineConstraints": [],
-    "versionDefines": [],
+    "versionDefines": [
+        {
+            "name": "com.unity.ugui",
+            "expression": "2.6.0",
+            "define": "TRELLIS_UGUI_MAX_SIZE"
+        }
+    ],
     "noEngineReferences": false
 }

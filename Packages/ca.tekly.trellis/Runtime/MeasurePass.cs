@@ -1,5 +1,5 @@
+using Tekly.Common.Ui;
 using Unity.Profiling;
-using UnityEngine;
 
 namespace Tekly.Trellis
 {
@@ -31,7 +31,7 @@ namespace Tekly.Trellis
 			}
 
 			s_hooked = true;
-			Canvas.preWillRenderCanvases += Advance;
+			CanvasEvents.PreWillRender += Advance;
 		}
 
 		private static void Advance()

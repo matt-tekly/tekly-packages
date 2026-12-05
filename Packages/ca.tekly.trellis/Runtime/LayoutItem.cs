@@ -546,7 +546,7 @@ namespace Tekly.Trellis
 		}
 
 		// ILayoutElement / ILayoutIgnorer, implemented explicitly so the lowercase names stay off the
-		// public API. Unity's layout groups and ContentSizeFitter see the resolved sizes (no max or margins).
+		// public API. Unity's layout groups and ContentSizeFitter see the resolved sizes, and max where uGUI supports it (no margins).
 		bool ILayoutIgnorer.ignoreLayout => m_ignoreLayout;
 		float ILayoutElement.minWidth => Measure(0).Min;
 		float ILayoutElement.preferredWidth => Measure(0).Preferred;
@@ -555,6 +555,19 @@ namespace Tekly.Trellis
 		float ILayoutElement.preferredHeight => Measure(1).Preferred;
 		float ILayoutElement.flexibleHeight => Measure(1).Flexible;
 		int ILayoutElement.layoutPriority => m_layoutPriority;
+
+#if TRELLIS_UGUI_MAX_SIZE
+		// uGUI 2.6 (Unity 6000.6) added max to ILayoutElement. Negative tells Unity "not set". Never below
+		// the resolved min, since Unity lets max win over min and Trellis lets min win.
+		float ILayoutElement.maxWidth => ReportedMax(0);
+		float ILayoutElement.maxHeight => ReportedMax(1);
+
+		private float ReportedMax(int axis)
+		{
+			var max = axis == 0 ? m_maxWidth : m_maxHeight;
+			return max.IsSet ? Mathf.Max(GetMaxSize(axis), Measure(axis).Min) : -1f;
+		}
+#endif
 
 		// Unity starts measuring this object: anything cached for the axis may describe old content.
 		// Heights in particular depend on the width set since the last pass.

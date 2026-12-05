@@ -77,7 +77,7 @@ namespace Tekly.Leaf.Integration
 
 		private void HideCanvases()
 		{
-			var canvases = Object.FindObjectsByType<Canvas>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+			var canvases = UnityExtensions.FindObjectsByType<Canvas>(FindObjectsInactive.Include);
 
 			foreach (var canvas in canvases) {
 				if (!canvas.enabled || DevBoardApi.Instance.IsBoardObject(canvas.gameObject)) {

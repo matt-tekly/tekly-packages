@@ -1,6 +1,6 @@
 // Same as DevBoard.cs: DevBoard is in the editor, and in development builds or ones defining DEVBOARD_ENABLED,
 // unless they define DEVBOARD_DISABLED
-#if UNITY_EDITOR || ((DEVELOPMENT_BUILD || DEVBOARD_ENABLED) && !DEVBOARD_DISABLED)
+#if UNITY_EDITOR || ((DEBUG || DEVBOARD_ENABLED) && !DEVBOARD_DISABLED)
 #define DEVBOARD_ACTIVE
 #endif
 

@@ -35,9 +35,18 @@ namespace Tekly.Tinker.Assets
 		{
 			var directory = UnityEditor.AssetDatabase.GetAssetPath(m_directory);
 
-			Assets = UnityEditor.AssetDatabase.FindAssets("t:Object", new[] { directory })
+			var pathsAndAssets = UnityEditor.AssetDatabase.FindAssets("t:Object", new[] { directory })
 				.Select(UnityEditor.AssetDatabase.GUIDToAssetPath)
 				.Select(path => (path, asset: UnityEditor.AssetDatabase.LoadAssetAtPath<Object>(path)))
+				.ToArray();
+
+			// OnValidate can run while the directory is still importing, when some assets don't load yet.
+			// Keep the current list until they all do.
+			if (pathsAndAssets.Any(pathAndAsset => pathAndAsset.asset == null)) {
+				return;
+			}
+
+			Assets = pathsAndAssets
 				.Where(pathAndAsset => pathAndAsset.asset is not UnityEditor.DefaultAsset)
 				.Select(pathAndAsset => {
 					var (path, asset) = pathAndAsset;

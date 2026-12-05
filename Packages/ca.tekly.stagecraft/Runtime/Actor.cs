@@ -111,7 +111,7 @@ namespace Tekly.Stagecraft
 			}
 		}
 
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR || DEBUG
 		/// <summary>
 		/// True when the serialized behaviours match what is in the hierarchy. False, with a reason, when
 		/// <see cref="Collect"/> never ran or a behaviour was added, removed or destroyed since. Editor and

@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using Tekly.Common.Utils;
 using TMPro;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -35,7 +36,7 @@ namespace Tekly.DevBoard
 		/// </summary>
 		private static void RefreshTexts()
 		{
-			var texts = new List<TMP_Text>(Object.FindObjectsByType<TMP_Text>(FindObjectsInactive.Include, FindObjectsSortMode.None));
+			var texts = new List<TMP_Text>(UnityExtensions.FindObjectsByType<TMP_Text>(FindObjectsInactive.Include));
 
 			var prefabStage = PrefabStageUtility.GetCurrentPrefabStage();
 

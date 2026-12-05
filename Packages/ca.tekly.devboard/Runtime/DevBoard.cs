@@ -1,6 +1,6 @@
 // DevBoard is in the editor always, and in player builds that are development builds or define DEVBOARD_ENABLED,
 // unless they define DEVBOARD_DISABLED. The UI assembly's define constraints say the same.
-#if UNITY_EDITOR || ((DEVELOPMENT_BUILD || DEVBOARD_ENABLED) && !DEVBOARD_DISABLED)
+#if UNITY_EDITOR || ((DEBUG || DEVBOARD_ENABLED) && !DEVBOARD_DISABLED)
 #define DEVBOARD_ACTIVE
 #endif
 

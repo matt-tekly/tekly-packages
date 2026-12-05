@@ -1,4 +1,5 @@
 using System;
+using Tekly.Common.Ui;
 using UnityEngine;
 
 namespace Tekly.Wipes
@@ -367,16 +368,16 @@ namespace Tekly.Wipes
             m_watching = watch;
 
             if (watch) {
-                Canvas.willRenderCanvases += OnWillRenderCanvases;
+                CanvasEvents.WillRender += OnWillRenderCanvases;
             } else {
-                Canvas.willRenderCanvases -= OnWillRenderCanvases;
+                CanvasEvents.WillRender -= OnWillRenderCanvases;
             }
         }
 
         private void OnWillRenderCanvases()
         {
             if (this == null) {
-                Canvas.willRenderCanvases -= OnWillRenderCanvases;
+                CanvasEvents.WillRender -= OnWillRenderCanvases;
                 return;
             }
 

@@ -1,14 +1,15 @@
 {
   "dependencies": {
     "com.unity.2d.sprite": "1.0.0",
-    "com.unity.ai.navigation": "2.0.14",
-    "com.unity.burst": "1.8.30",
+    "com.unity.ai.navigation": "2.0.17",
+    "com.unity.burst": "2.0.0",
     "com.unity.ide.rider": "3.1.1",
-    "com.unity.inputsystem": "1.20.0",
+    "com.unity.inputsystem": "1.20.1",
     "com.unity.nuget.newtonsoft-json": "3.2.2",
-    "com.unity.render-pipelines.universal": "17.5.0",
-    "com.unity.test-framework": "1.7.0",
-    "com.unity.ugui": "2.5.0",
+    "com.unity.pipeline": "0.10.0-exp.1",
+    "com.unity.render-pipelines.universal": "17.6.0",
+    "com.unity.test-framework": "1.8.0",
+    "com.unity.ugui": "2.6.0",
     "com.unity.modules.accessibility": "1.0.0",
     "com.unity.modules.adaptiveperformance": "1.0.0",
     "com.unity.modules.ai": "1.0.0",
@@ -26,6 +27,7 @@
     "com.unity.modules.physics2d": "1.0.0",
     "com.unity.modules.physicscore2d": "1.0.0",
     "com.unity.modules.screencapture": "1.0.0",
+    "com.unity.modules.tetgen": "1.0.0",
     "com.unity.modules.tilemap": "1.0.0",
     "com.unity.modules.ui": "1.0.0",
     "com.unity.modules.uielements": "1.0.0",
@@ -38,7 +40,6 @@
     "com.unity.modules.vectorgraphics": "1.0.0",
     "com.unity.modules.vehicles": "1.0.0",
     "com.unity.modules.video": "1.0.0",
-    "com.unity.modules.xr": "1.0.0",
-    "com.unity.pipeline": "0.10.0-exp.1"
+    "com.unity.modules.xr": "1.0.0"
   }
 }

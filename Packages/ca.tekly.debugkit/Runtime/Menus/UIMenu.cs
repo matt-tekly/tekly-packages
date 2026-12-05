@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿using Tekly.Common.Utils;
+using UnityEngine;
 using UnityEngine.EventSystems;
 
 namespace Tekly.DebugKit.Menus
@@ -22,7 +23,7 @@ namespace Tekly.DebugKit.Menus
 
 		private static void SetCanvasesEnabled(bool enabled)
 		{
-			var canvases = Object.FindObjectsByType<Canvas>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+			var canvases = UnityExtensions.FindObjectsByType<Canvas>(FindObjectsInactive.Include);
 
 			foreach (var canvas in canvases) {
 				canvas.enabled = enabled;

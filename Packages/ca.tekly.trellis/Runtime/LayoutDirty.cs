@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Tekly.Common.Ui;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -39,7 +40,7 @@ namespace Tekly.Trellis
 			}
 
 			s_hooked = true;
-			Canvas.preWillRenderCanvases += Flush;
+			CanvasEvents.PreWillRender += Flush;
 		}
 
 		// Runs before CanvasUpdateRegistry does its layout pass, so held requests land in that pass

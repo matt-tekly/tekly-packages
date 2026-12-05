@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using Unity.Collections;
 using UnityEngine;
-using UnityEngine.UI;
 using GpuBlendMode = UnityEngine.Rendering.BlendMode;
 
 namespace Tekly.Common.Ui.Styled
@@ -85,11 +84,8 @@ namespace Tekly.Common.Ui.Styled
 
 			m_dirty = true;
 
-			// The upload has to come after the canvas rebuild, because a rect writes its texels when its mesh
-			// is built. Handlers run in the order they were added and the rebuild is the registry's handler,
-			// so make sure the registry exists and has added its own first.
-			_ = CanvasUpdateRegistry.instance;
-			Canvas.willRenderCanvases += Flush;
+			// After the canvas rebuild, because a rect writes its texels when its mesh is built
+			CanvasEvents.WillRender += Flush;
 		}
 
 		/// <summary>
@@ -202,7 +198,7 @@ namespace Tekly.Common.Ui.Styled
 
 		public void Dispose()
 		{
-			Canvas.willRenderCanvases -= Flush;
+			CanvasEvents.WillRender -= Flush;
 			DestroyObject(m_texture);
 
 			foreach (var material in m_materials) {

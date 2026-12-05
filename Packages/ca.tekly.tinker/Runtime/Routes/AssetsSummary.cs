@@ -34,6 +34,7 @@ namespace Tekly.Tinker.Routes
 		}
 	}
 	
+	[Serializable]
 	public class AssetSummary
 	{
 		public string Type;

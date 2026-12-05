@@ -5,7 +5,6 @@ using System.Runtime.CompilerServices;
 using System.Text;
 using Unity.IL2CPP.CompilerServices;
 using UnityEngine;
-using UnityEngine.Assertions;
 
 namespace Tekly.Logging
 {
@@ -16,11 +15,25 @@ namespace Tekly.Logging
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSplashScreen)]
         private static void Initialize()
         {
-            var field = typeof(StackTraceUtility).GetField("projectFolder", BindingFlags.Static | BindingFlags.NonPublic);
-            Assert.IsNotNull(field, "field != null");
+            s_projectFolder = FindProjectFolder();
+        }
 
-            s_projectFolder = field.GetValue(null) as string;
-            Assert.IsNotNull(s_projectFolder, "projectFolder != null");
+        /// <summary>
+        /// The folder Unity strips from the front of stack trace paths. Empty when it can't be found, which
+        /// leaves paths whole.
+        /// </summary>
+        private static string FindProjectFolder()
+        {
+            const BindingFlags flags = BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
+
+#if UNITY_6000_6_OR_NEWER
+            // Unity 6000.6 moved it out of StackTraceUtility into the Unity.Scripting assembly
+            var basePath = Type.GetType("Unity.Scripting.StackTrace, Unity.Scripting")?.GetProperty("BasePath", flags);
+            return basePath?.GetValue(null) as string ?? "";
+#else
+            var field = typeof(StackTraceUtility).GetField("projectFolder", flags);
+            return field?.GetValue(null) as string ?? "";
+#endif
         }
 
         public static void ExtractStackTrace(StringBuilder sb, int skipFrames = 1)
@@ -70,7 +83,9 @@ namespace Tekly.Logging
 
             sb.Append(traceString + "\n");
             sb.Replace('\\', '/');
-            sb.Replace(s_projectFolder, "");
+            if (!string.IsNullOrEmpty(s_projectFolder)) {
+                sb.Replace(s_projectFolder, "");
+            }
 
             StackTrace trace = new StackTrace(2, true);
             ExtractFormattedStackTrace(trace, sb);
@@ -184,7 +199,7 @@ namespace Tekly.Logging
                 char* charA = startA;
                 char* charB = startB;
 
-                for (int i = 0; i < length; i++) {
+                for (int i = 0; i < length; i++, charA++, charB++) {
                     if (*charA != *charB) {
                         if ((*charA == '\\' && *charB == '/') || (*charA == '/' && *charB == '\\')) {
                             continue;
@@ -192,9 +207,6 @@ namespace Tekly.Logging
 
                         return false;
                     }
-
-                    ++charA;
-                    ++charB;
                 }
             }
 

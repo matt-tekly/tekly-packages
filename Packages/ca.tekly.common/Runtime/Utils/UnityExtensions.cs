@@ -43,11 +43,25 @@ namespace Tekly.Common.Utils
             }
         }
         
+        /// <summary>
+        /// Object.FindObjectsByType without a sort, on every supported Unity version. Unity 6000.6 deprecated
+        /// FindObjectsSortMode, and earlier versions have no overload without it. Matches the 6000.6 signature,
+        /// so dropping older versions means calling Object.FindObjectsByType directly.
+        /// </summary>
+        public static T[] FindObjectsByType<T>(FindObjectsInactive inactive) where T : Object
+        {
+#if UNITY_6000_6_OR_NEWER
+            return Object.FindObjectsByType<T>(inactive);
+#else
+            return Object.FindObjectsByType<T>(inactive, FindObjectsSortMode.None);
+#endif
+        }
+
         public static T[] GetInScene<T>() where T : Component
         {
 #if UNITY_EDITOR
             var sceneObjects = new List<T>();
-            var allObjects = Object.FindObjectsByType<T>(FindObjectsInactive.Include, FindObjectsSortMode.InstanceID);
+            var allObjects = FindObjectsByType<T>(FindObjectsInactive.Include);
 
             for (var index = 0; index < allObjects.Length; index++) {
                 var obj = allObjects[index];
@@ -66,7 +80,7 @@ namespace Tekly.Common.Utils
 
             return sceneObjects.ToArray();
 #else
-			return Object.FindObjectsByType<T>(FindObjectsInactive.Include, FindObjectsSortMode.InstanceID);
+            return FindObjectsByType<T>(FindObjectsInactive.Include);
 #endif
         }
         
